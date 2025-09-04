@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Language Translation Tool</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f9;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+    }
+    .container {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0px 4px 10px rgba(0,0,0,0.1);
+      width: 400px;
+      text-align: center;
+    }
+    h2 {
+      margin-bottom: 20px;
+    }
+    textarea {
+      width: 100%;
+      height: 80px;
+      margin-bottom: 15px;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      resize: none;
+    }
+    select, button {
+      padding: 10px;
+      margin: 5px 0;
+      width: 48%;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+    }
+    .output {
+      margin-top: 15px;
+      background: #f9f9f9;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid #ddd;
+      min-height: 60px;
+      text-align: left;
+    }
+    .btn-group {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 10px;
+    }
+    button {
+      cursor: pointer;
+      background: #007bff;
+      color: white;
+      border: none;
+      transition: background 0.3s;
+    }
+    button:hover {
+      background: #0056b3;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>🌍 Language Translator</h2>
+    <textarea id="inputText" placeholder="Enter text here..."></textarea>
+
+    <div>
+      <select id="sourceLang">
+        <option value="en">English</option>
+        <option value="hi">Hindi</option>
+        <option value="es">Spanish</option>
+        <option value="fr">French</option>
+        <option value="de">German</option>
+        <option value="ta">Tamil</option>
+      </select>
+
+      <select id="targetLang">
+        <option value="hi">Hindi</option>
+        <option value="en">English</option>
+        <option value="es">Spanish</option>
+        <option value="fr">French</option>
+        <option value="de">German</option>
+        <option value="ta">Tamil</option>
+      </select>
+    </div>
+
+    <button onclick="translateText()">Translate</button>
+
+    <div class="output" id="outputText">Translation will appear here...</div>
+
+    <div class="btn-group">
+      <button onclick="copyText()">Copy</button>
+      <button onclick="speakText()">🔊 Speak</button>
+    </div>
+  </div>
+
+  <script>
+    async function translateText() {
+      const text = document.getElementById("inputText").value;
+      const source = document.getElementById("sourceLang").value;
+      const target = document.getElementById("targetLang").value;
+
+      if (!text.trim()) {
+        alert("Please enter some text.");
+        return;
+      }
+
+      const apiKey = "YOUR_API_KEY_HERE"; // Replace with your Google Cloud Translate API key
+      const url = `https://translation.googleapis.com/language/translate/v2?key=${apiKey}`;
+
+      const response = await fetch(url, {
+        method: "POST",
+        body: JSON.stringify({
+          q: text,
+          source: source,
+          target: target,
+          format: "text"
+        }),
+        headers: {
+          "Content-Type": "application/json"
+        }
+      });
+
+      const result = await response.json();
+      const translated = result.data.translations[0].translatedText;
+      document.getElementById("outputText").innerText = translated;
+    }
+
+    function copyText() {
+      const output = document.getElementById("outputText").innerText;
+      navigator.clipboard.writeText(output);
+      alert("Copied to clipboard!");
+    }
+
+    function speakText() {
+      const text = document.getElementById("outputText").innerText;
+      const speech = new SpeechSynthesisUtterance(text);
+      speech.lang = document.getElementById("targetLang").value;
+      window.speechSynthesis.speak(speech);
+    }
+  </script>
+</body>
+</html>
